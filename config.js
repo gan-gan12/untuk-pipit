@@ -10,5 +10,5 @@ window.BIRTHDAY_CONFIG = {
   location: "",
   agenda: "",
   whatsapp: "",
-  formspreeEndpoint: ""
+  formspreeEndpoint: "https://formspree.io/f/mkjraajj"
 };
