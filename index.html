@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f8efe2">
+  <title>Untuk Pipit</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./config.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main>
+    <section id="cover" class="sheet cover" aria-labelledby="cover-title">
+      <div class="cover-copy">
+        <p class="dateline"><time id="cover-date"></time></p>
+        <h1 id="cover-title">Untuk <em id="cover-name">Pipit</em></h1>
+        <div class="cover-action">
+          <button id="open-letter" class="button primary" type="button">Buka suratnya <span aria-hidden="true">♡</span></button>
+        </div>
+      </div>
+      <div class="envelope-stage" aria-hidden="true">
+        <span class="star star-one">✦</span><span class="star star-two">✧</span><span class="star star-three">✦</span>
+        <div class="envelope">
+          <div class="envelope-back"></div>
+          <div class="envelope-paper"><span>♡</span></div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <div class="seal">♥</div>
+        </div>
+      </div>
+    </section>
+
+    <article id="letter" class="sheet letter" aria-labelledby="birthday-title" hidden>
+      <header>
+        <p class="dateline"><time id="birthday-date"></time></p>
+        <h1 id="birthday-title" tabindex="-1">Selamat ulang tahun<br><em id="birthday-age">ke-23, sayang!</em></h1>
+      </header>
+      <p id="wish-instruction" class="wish-instruction">Buat satu doa dalam hati, lalu ketuk lilinnya untuk meniupnya.</p>
+      <button id="blow-candle" class="cake" type="button" aria-label="Tiup lilinnya" aria-describedby="wish-instruction">
+        <span class="flame" aria-hidden="true"></span><span class="wick" aria-hidden="true"></span><span class="candle" aria-hidden="true"></span>
+        <span class="frosting" aria-hidden="true"></span><span class="cake-base" aria-hidden="true"></span><span class="plate" aria-hidden="true"></span>
+      </button>
+      <p id="wish-status" class="wish-status" role="status"></p>
+      <div class="letter-copy">
+        <p id="birthday-message"></p>
+        <img id="photo" alt="Foto kami berdua" loading="lazy" hidden>
+        <p id="signature" class="signature">Ghany</p>
+      </div>
+      <button id="open-invite" class="button primary" type="button" disabled>Lanjut</button>
+    </article>
+
+    <section id="invite" class="sheet invitation" aria-labelledby="invite-title" hidden>
+      <p class="dateline"><time id="invite-date"></time></p>
+      <h2 id="invite-title" tabindex="-1">Mau ngedate <em>sama aku?</em></h2>
+      <p class="invite-copy">Aku pengin kita ngerayain ulang tahunmu berdua.</p>
+      <dl class="details" id="date-details" hidden>
+        <div id="location-row" hidden><dt>Lokasi</dt><dd id="location"></dd></div>
+        <div id="agenda-row" hidden><dt>Agenda</dt><dd id="agenda"></dd></div>
+      </dl>
+      <div class="decision-buttons">
+        <button id="accept" class="button primary" type="button">Mau</button>
+        <div id="no-area" class="no-area">
+          <button id="decline" type="button" class="button joke">Tidak</button>
+        </div>
+      </div>
+    </section>
+
+    <form id="reply-form" class="sheet response" aria-labelledby="form-title" autocomplete="off" novalidate hidden>
+      <h3 id="form-title" tabindex="-1">Sabtu enaknya kita ketemu jam berapa?</h3>
+      <fieldset>
+        <legend>Pilih jam <span class="muted">(WIB)</span></legend>
+        <div class="time-slots" id="time-slots"></div>
+      </fieldset>
+      <div class="field" id="custom-field" hidden>
+        <label for="custom-time">Jam lain <span class="muted">(24 jam, WIB)</span></label>
+        <input type="time" id="custom-time" step="60">
+      </div>
+      <div class="field">
+        <label for="note">Catatan <span class="muted">(opsional)</span></label>
+        <textarea id="note" rows="3" maxlength="500" placeholder="Ada yang mau kamu bilang ke aku?"></textarea>
+      </div>
+      <div class="summary">
+        <p><strong>Rencana date</strong></p>
+        <p id="summary-time"></p>
+        <p id="summary-note" hidden></p>
+      </div>
+      <button class="button primary" id="send-reply" type="submit">Kirim ke Ghany 💌</button>
+      <p id="form-status" class="form-status" role="status"></p>
+    </form>
+
+    <section id="success" class="sheet response success" aria-labelledby="success-title" hidden>
+      <h3 id="success-title" tabindex="-1">Pilihan jamnya sudah dikirim 💛 Sampai ketemu, sayang!</h3>
+      <p id="sent-time"></p>
+      <div class="share-actions">
+        <button id="copy-yes" class="button outline" type="button">Salin balasan</button>
+        <a id="wa-yes" class="button outline" target="_blank" rel="noopener noreferrer" hidden>Buka WhatsApp</a>
+      </div>
+      <p class="copy-status" role="status"></p>
+    </section>
+  </main>
+  <div id="confetti" aria-hidden="true"></div>
+</body>
+</html>
