@@ -22,7 +22,6 @@ let sending = false;
 let sent = false;
 
 document.title = "Untuk " + config.recipient;
-byId("cover-name").textContent = config.recipient;
 byId("birthday-age").textContent = "ke-" + config.age + ", sayang!";
 byId("birthday-message").textContent = config.message;
 byId("signature").textContent = config.sender;
