@@ -2,6 +2,8 @@
 
 const config = window.BIRTHDAY_CONFIG;
 const byId = (id) => document.getElementById(id);
+const ownerPreview = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+  && new URLSearchParams(window.location.search).get("preview") === "1";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "full", timeZone: "Asia/Jakarta" });
 const formatDate = (date) => dateFormatter.format(new Date(date + "T12:00:00+07:00"));
@@ -14,7 +16,7 @@ const customTime = byId("custom-time");
 const note = byId("note");
 const formStatus = byId("form-status");
 const submit = byId("send-reply");
-const next = byId("open-invite");
+const next = byId("open-album");
 const sendLabel = "Kirim ke " + config.sender + " 💌";
 let sending = false;
 let sent = false;
@@ -55,11 +57,41 @@ function showPage(current, page, heading) {
   byId(heading).focus({ preventScroll: true });
 }
 
-byId("open-letter").addEventListener("click", (event) => {
-  event.currentTarget.disabled = true;
-  byId("cover").classList.add("opening");
+const countdown = byId("countdown");
+const cover = byId("cover");
+const openLetter = byId("open-letter");
+const opensAt = Date.parse(config.birthday + "T00:00:00+07:00");
+let countdownTimer;
+
+function updateCountdown() {
+  clearTimeout(countdownTimer);
+  const remaining = opensAt - Date.now();
+  if (ownerPreview || remaining <= 0) {
+    document.removeEventListener("visibilitychange", updateCountdown);
+    window.removeEventListener("pageshow", updateCountdown);
+    openLetter.disabled = false;
+    showPage(countdown, cover, "cover-title");
+    return;
+  }
+
+  const seconds = Math.ceil(remaining / 1000);
+  byId("countdown-days").textContent = Math.floor(seconds / 86400);
+  byId("countdown-hours").textContent = String(Math.floor(seconds / 3600) % 24).padStart(2, "0");
+  byId("countdown-minutes").textContent = String(Math.floor(seconds / 60) % 60).padStart(2, "0");
+  byId("countdown-seconds").textContent = String(seconds % 60).padStart(2, "0");
+  countdownTimer = setTimeout(updateCountdown, remaining % 1000 || 1000);
+}
+
+document.addEventListener("visibilitychange", updateCountdown);
+window.addEventListener("pageshow", updateCountdown);
+updateCountdown();
+
+openLetter.addEventListener("click", () => {
+  if (openLetter.disabled || cover.hidden) return;
+  openLetter.disabled = true;
+  cover.classList.add("opening");
   setTimeout(() => {
-    showPage(byId("cover"), byId("letter"), "birthday-title");
+    showPage(cover, byId("letter"), "birthday-title");
   }, reducedMotion.matches ? 0 : 680);
 });
 
@@ -103,8 +135,78 @@ byId("blow-candle").addEventListener("click", async (event) => {
   next.disabled = false;
 });
 
+const album = byId("album");
+const albumFrame = byId("album-frame");
+const albumPhoto = byId("album-photo");
+const albumError = byId("album-error");
+const albumPrevious = byId("album-previous");
+const albumNext = byId("album-next");
+const albumContinue = byId("album-continue");
+const lastAlbumIndex = config.albumOrder.length - 1;
+let albumIndex = -1;
+let swipeStart;
+
+function showAlbumPhoto(index) {
+  if (index < 0 || index > lastAlbumIndex || index === albumIndex) return;
+  albumIndex = index;
+  const file = String(config.albumOrder[index]).padStart(2, "0");
+  albumError.hidden = true;
+  albumPhoto.hidden = false;
+  albumPhoto.src = "./assets/photos/" + file + ".jpg";
+  const focusedControl = document.activeElement;
+  albumPrevious.disabled = index === 0;
+  albumNext.disabled = index === lastAlbumIndex;
+  albumContinue.hidden = index !== lastAlbumIndex;
+  if (focusedControl === albumNext && albumNext.disabled) albumContinue.focus();
+  if (focusedControl === albumContinue && albumContinue.hidden) albumNext.focus();
+  if (focusedControl === albumPrevious && albumPrevious.disabled) albumNext.focus();
+}
+
+albumPhoto.addEventListener("load", () => {
+  if (!reducedMotion.matches) albumPhoto.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240 });
+});
+albumPhoto.addEventListener("error", () => {
+  albumPhoto.hidden = true;
+  albumError.hidden = false;
+});
+
 next.addEventListener("click", () => {
-  if (!next.disabled) showPage(byId("letter"), byId("invite"), "invite-title");
+  if (next.disabled || byId("letter").hidden) return;
+  showPage(byId("letter"), album, "album");
+  showAlbumPhoto(0);
+});
+albumPrevious.addEventListener("click", () => showAlbumPhoto(albumIndex - 1));
+albumNext.addEventListener("click", () => showAlbumPhoto(albumIndex + 1));
+albumContinue.addEventListener("click", () => {
+  if (!album.hidden && albumIndex === lastAlbumIndex) showPage(album, byId("invite"), "invite-title");
+});
+albumContinue.addEventListener("pointerup", (event) => {
+  if (event.pointerType !== "touch" || !event.isPrimary) return;
+  const target = document.elementFromPoint(event.clientX, event.clientY);
+  if (albumContinue.contains(target)) albumContinue.click();
+});
+
+album.addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  showAlbumPhoto(albumIndex + (event.key === "ArrowRight" ? 1 : -1));
+});
+
+albumFrame.addEventListener("pointerdown", (event) => {
+  if (event.pointerType !== "touch" || !event.isPrimary) return;
+  swipeStart = event;
+});
+albumFrame.addEventListener("pointerup", (event) => {
+  if (swipeStart?.pointerId !== event.pointerId) return;
+  const horizontal = event.clientX - swipeStart.clientX;
+  const vertical = event.clientY - swipeStart.clientY;
+  swipeStart = undefined;
+  if (Math.abs(horizontal) >= 45 && Math.abs(horizontal) > Math.abs(vertical)) {
+    showAlbumPhoto(albumIndex + (horizontal < 0 ? 1 : -1));
+  }
+});
+albumFrame.addEventListener("pointercancel", () => {
+  swipeStart = undefined;
 });
 
 const decline = byId("decline");
@@ -214,18 +316,10 @@ form.addEventListener("submit", async (event) => {
   }
 
   const endpoint = config.formspreeEndpoint.trim();
-  if (!/^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(endpoint)) {
+  if (!ownerPreview && !/^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(endpoint)) {
     formStatus.textContent = "Pengiriman email sedang belum tersedia. Kabari " + config.sender + " kalau jamnya sudah cocok, ya.";
     return;
   }
-
-  const message = note.value.trim();
-  const payload = new FormData();
-  payload.set("Nama", config.recipient);
-  payload.set("Jawaban", "Mau");
-  payload.set("Tanggal", dateLabel);
-  payload.set("Jam", formatTime(time));
-  if (message) payload.set("Catatan", message);
 
   sending = true;
   const controls = form.querySelectorAll("input, textarea, button");
@@ -234,14 +328,26 @@ form.addEventListener("submit", async (event) => {
   formStatus.textContent = "Sedang mengirim pilihan jam.";
 
   try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      body: payload,
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(15000)
-    });
-    const result = await response.json();
-    if (!response.ok || result.ok !== true) throw new Error("Balasan tidak diterima.");
+    if (ownerPreview) {
+      byId("success-title").textContent = "Simulasi berhasil 💛 Pilihan jamnya sudah dipreview.";
+    } else {
+      const message = note.value.trim();
+      const payload = new FormData();
+      payload.set("Nama", config.recipient);
+      payload.set("Jawaban", "Mau");
+      payload.set("Tanggal", dateLabel);
+      payload.set("Jam", formatTime(time));
+      if (message) payload.set("Catatan", message);
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        body: payload,
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(15000)
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error("Balasan tidak diterima.");
+    }
 
     sent = true;
     formStatus.textContent = "";
