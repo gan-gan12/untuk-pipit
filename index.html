@@ -6,9 +6,9 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f8efe2">
   <title>Birthday Letter to My Love</title>
-  <link rel="stylesheet" href="./styles.css?v=photo-album">
-  <script src="./config.js?v=photo-album" defer></script>
-  <script src="./app.js?v=cover-copy" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=album-sections">
+  <script src="./config.js?v=new-letter" defer></script>
+  <script src="./app.js?v=album-sections" defer></script>
 </head>
 <body>
   <main>
@@ -61,7 +61,8 @@
       <button id="open-album" class="button primary" type="button" disabled>Lanjut</button>
     </article>
 
-    <section id="album" class="sheet album" aria-label="Album foto" tabindex="-1" hidden>
+    <section id="album" class="sheet album" aria-labelledby="album-title" tabindex="-1" hidden>
+      <h2 id="album-title" lang="en" aria-live="polite"></h2>
       <div id="album-frame" class="album-frame">
         <img id="album-photo" alt="Foto kenangan di album ulang tahun" draggable="false">
         <p id="album-error" role="status" hidden>Foto ini belum bisa dimuat.</p>
@@ -76,7 +77,7 @@
     <section id="invite" class="sheet invitation" aria-labelledby="invite-title" hidden>
       <p class="dateline"><time id="invite-date"></time></p>
       <h2 id="invite-title" tabindex="-1">Mau ngedate <em>sama aku ga?</em></h2>
-      <p class="invite-copy">Sabtu itu, aku pengin ngerayain ulang tahun kamu berdua. Kita luangin waktu buat senang-senang bareng, ya sayang? 💛</p>
+      <p class="invite-copy">Sabtu nanti, aku pengin ngerayain ulang tahun kamu bareng. Kita luangin waktu buat senang-senang bareng ya sayang? 💛</p>
       <dl class="details" id="date-details" hidden>
         <div id="location-row" hidden><dt>Lokasi</dt><dd id="location"></dd></div>
         <div id="agenda-row" hidden><dt>Agenda</dt><dd id="agenda"></dd></div>

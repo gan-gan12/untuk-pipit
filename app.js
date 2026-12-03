@@ -135,20 +135,26 @@ byId("blow-candle").addEventListener("click", async (event) => {
 });
 
 const album = byId("album");
+const albumTitle = byId("album-title");
 const albumFrame = byId("album-frame");
 const albumPhoto = byId("album-photo");
 const albumError = byId("album-error");
 const albumPrevious = byId("album-previous");
 const albumNext = byId("album-next");
 const albumContinue = byId("album-continue");
-const lastAlbumIndex = config.albumOrder.length - 1;
+const albumSlides = config.albumSections.flatMap(({ title, photos }) =>
+  photos.map((photo) => ({ title, photo }))
+);
+const lastAlbumIndex = albumSlides.length - 1;
 let albumIndex = -1;
 let swipeStart;
 
 function showAlbumPhoto(index) {
   if (index < 0 || index > lastAlbumIndex || index === albumIndex) return;
   albumIndex = index;
-  const file = String(config.albumOrder[index]).padStart(2, "0");
+  const { title, photo } = albumSlides[index];
+  const file = String(photo).padStart(2, "0");
+  if (albumTitle.textContent !== title) albumTitle.textContent = title;
   albumError.hidden = true;
   albumPhoto.hidden = false;
   albumPhoto.src = "./assets/photos/" + file + ".jpg";
@@ -171,8 +177,8 @@ albumPhoto.addEventListener("error", () => {
 
 next.addEventListener("click", () => {
   if (next.disabled || byId("letter").hidden) return;
-  showPage(byId("letter"), album, "album");
   showAlbumPhoto(0);
+  showPage(byId("letter"), album, "album");
 });
 albumPrevious.addEventListener("click", () => showAlbumPhoto(albumIndex - 1));
 albumNext.addEventListener("click", () => showAlbumPhoto(albumIndex + 1));
