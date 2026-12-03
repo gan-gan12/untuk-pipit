@@ -21,5 +21,6 @@ window.BIRTHDAY_CONFIG = {
   location: "",
   agenda: "",
   whatsapp: "",
-  formspreeEndpoint: "https://formspree.io/f/mkjraajj"
+  formspreeEndpoint: "https://formspree.io/f/mkjraajj",
+  ownerPreviewKeyHash: "e8808138df1ebaf448b3e704fcf43af25aee4659552345d10d3901b2f0b4ab72"
 };

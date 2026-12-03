@@ -2,7 +2,7 @@
 
 const config = window.BIRTHDAY_CONFIG;
 const byId = (id) => document.getElementById(id);
-const ownerPreview = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+let ownerPreview = ["localhost", "127.0.0.1"].includes(window.location.hostname)
   && new URLSearchParams(window.location.search).get("preview") === "1";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "full", timeZone: "Asia/Jakarta" });
@@ -81,9 +81,26 @@ function updateCountdown() {
   countdownTimer = setTimeout(updateCountdown, remaining % 1000 || 1000);
 }
 
-document.addEventListener("visibilitychange", updateCountdown);
-window.addEventListener("pageshow", updateCountdown);
-updateCountdown();
+async function verifyPublishedPreview() {
+  const { origin, pathname, hash } = window.location;
+  if (origin !== "https://gan-gan12.github.io" || pathname !== "/untuk-pipit/") return false;
+
+  const key = new URLSearchParams(hash.slice(1)).get("preview");
+  if (!key || !/^[a-f0-9]{64}$/.test(key)) return false;
+
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+  const keyHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return keyHash === config.ownerPreviewKeyHash;
+}
+
+async function startCountdown() {
+  if (!ownerPreview) ownerPreview = await verifyPublishedPreview().catch(() => false);
+  document.addEventListener("visibilitychange", updateCountdown);
+  window.addEventListener("pageshow", updateCountdown);
+  updateCountdown();
+}
+
+startCountdown();
 
 openLetter.addEventListener("click", () => {
   if (openLetter.disabled || cover.hidden) return;
