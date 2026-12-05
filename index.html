@@ -4,22 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f8efe2">
+  <meta name="theme-color" content="#f8eddf">
   <title>Birthday Letter to My Love</title>
-  <link rel="stylesheet" href="./styles.css?v=album-sections">
+  <link rel="stylesheet" href="./styles.css?v=birthday-palette">
   <script src="./config.js?v=mobile-preview" defer></script>
-  <script src="./app.js?v=mobile-preview" defer></script>
+  <script src="./app.js?v=birthday-palette" defer></script>
 </head>
 <body>
   <main>
     <section id="countdown" class="sheet countdown" aria-labelledby="countdown-title">
-      <h1 id="countdown-title">Surat ini baru bisa kamu buka pas hari ulang tahunmu nanti ya sayang, sabar yaa! hehe 💌</h1>
+      <p class="dateline"><time id="countdown-date"></time> · 00.00 WIB</p>
       <dl class="countdown-clock">
         <div><dt>Hari</dt><dd id="countdown-days">–</dd></div>
         <div><dt>Jam</dt><dd id="countdown-hours">–</dd></div>
         <div><dt>Menit</dt><dd id="countdown-minutes">–</dd></div>
         <div><dt>Detik</dt><dd id="countdown-seconds">–</dd></div>
       </dl>
+      <h1 id="countdown-title">Surat ini baru bisa kamu buka pas hari ulang tahunmu nanti ya sayang, sabar yaa! hehe 💌</h1>
     </section>
 
     <section id="cover" class="sheet cover" aria-labelledby="cover-title" hidden>
@@ -31,7 +32,6 @@
         </div>
       </div>
       <div class="envelope-stage" aria-hidden="true">
-        <span class="star star-one">✦</span><span class="star star-two">✧</span><span class="star star-three">✦</span>
         <div class="envelope">
           <div class="envelope-back"></div>
           <div class="envelope-paper"><span>♡</span></div>
@@ -43,22 +43,24 @@
     </section>
 
     <article id="letter" class="sheet letter" aria-labelledby="birthday-title" hidden>
-      <header>
+      <header class="letter-header">
         <p class="dateline"><time id="birthday-date"></time></p>
         <h1 id="birthday-title" tabindex="-1">Selamat ulang tahun<br><em id="birthday-age">ke-23, ya sayang!</em></h1>
       </header>
-      <p id="wish-instruction" class="wish-instruction">Ucapkan doa dalam hati, lalu touch lilinnya untuk bisa ditiup.</p>
-      <button id="blow-candle" class="cake" type="button" aria-label="Tiup lilinnya" aria-describedby="wish-instruction">
-        <span class="flame" aria-hidden="true"></span><span class="wick" aria-hidden="true"></span><span class="candle" aria-hidden="true"></span>
-        <span class="frosting" aria-hidden="true"></span><span class="cake-base" aria-hidden="true"></span><span class="plate" aria-hidden="true"></span>
-      </button>
-      <p id="wish-status" class="wish-status" role="status"></p>
       <div class="letter-copy">
-        <p id="birthday-message"></p>
+        <p id="birthday-message" lang="en"></p>
         <img id="photo" alt="Foto kami berdua" loading="lazy" hidden>
         <p id="signature" class="signature">Ghany</p>
       </div>
-      <button id="open-album" class="button primary" type="button" disabled>Lanjut</button>
+      <div class="wish-panel">
+        <p id="wish-instruction" class="wish-instruction">Ucapkan doa dalam hati, lalu touch lilinnya untuk bisa ditiup.</p>
+        <button id="blow-candle" class="cake" type="button" aria-label="Tiup lilinnya" aria-describedby="wish-instruction">
+          <span class="flame" aria-hidden="true"></span><span class="wick" aria-hidden="true"></span><span class="candle" aria-hidden="true"></span>
+          <span class="frosting" aria-hidden="true"></span><span class="cake-base" aria-hidden="true"></span><span class="plate" aria-hidden="true"></span>
+        </button>
+        <p id="wish-status" class="wish-status" role="status"></p>
+        <button id="open-album" class="button primary" type="button" disabled>Lanjut</button>
+      </div>
     </article>
 
     <section id="album" class="sheet album" aria-labelledby="album-title" tabindex="-1" hidden>
@@ -91,10 +93,11 @@
     </section>
 
     <form id="reply-form" class="sheet response" aria-labelledby="form-title" autocomplete="off" novalidate hidden>
-      <h3 id="form-title" tabindex="-1">Sabtu prefer ketemu jam berapa?</h3>
+      <p class="dateline"><time id="reply-date"></time></p>
+      <h2 id="form-title" tabindex="-1">Sabtu prefer ketemu jam berapa?</h2>
       <fieldset>
         <legend>Pilih jam <span class="muted">(WIB)</span></legend>
-        <div class="time-slots" id="time-slots"></div>
+        <div class="slot-options" id="time-slots"></div>
       </fieldset>
       <div class="field" id="custom-field" hidden>
         <label for="custom-time">Jam lain <span class="muted">(24 jam, WIB)</span></label>
@@ -104,17 +107,54 @@
         <label for="note">Catatan <span class="muted">(opsional)</span></label>
         <textarea id="note" rows="3" maxlength="500" placeholder="Ada yang mau kamu bilang ke aku?"></textarea>
       </div>
-      <div class="summary">
-        <p><strong>Rencana date</strong></p>
-        <p id="summary-time"></p>
-        <p id="summary-note" hidden></p>
-      </div>
-      <button class="button primary" id="send-reply" type="submit">Kirim ke Ghany 💌</button>
+      <button class="button primary" type="submit">Lanjut</button>
       <p id="form-status" class="form-status" role="status"></p>
     </form>
 
+    <form id="outfit-form" class="sheet response" aria-labelledby="outfit-title" autocomplete="off" novalidate hidden>
+      <h2 id="outfit-title" tabindex="-1">Dress code kita</h2>
+      <fieldset>
+        <legend>Pilih kombinasi warna</legend>
+        <div class="palette-options">
+          <label class="palette-choice" lang="en">
+            <span class="palette-colors" aria-hidden="true">
+              <span class="palette-white"></span><span class="palette-green"></span>
+            </span>
+            <span class="palette-name">White &amp; Green</span>
+            <input type="radio" name="dress-code" value="White &amp; Green" required>
+          </label>
+          <label class="palette-choice" lang="en">
+            <span class="palette-colors" aria-hidden="true">
+              <span class="palette-blue"></span><span class="palette-white"></span>
+            </span>
+            <span class="palette-name">Light Blue &amp; White</span>
+            <input type="radio" name="dress-code" value="Light Blue &amp; White">
+          </label>
+        </div>
+      </fieldset>
+      <div class="matching-shoes">
+        <p>Sepatu kembar kita udah siap 💛</p>
+        <strong id="twin-shoes">New Balance 1906R White Tosca</strong>
+      </div>
+      <div id="outfit-summary" class="summary" hidden>
+        <p><strong>Rencana date</strong></p>
+        <dl>
+          <div><dt>Tanggal</dt><dd id="summary-date"></dd></div>
+          <div><dt>Jam</dt><dd id="summary-time"></dd></div>
+          <div><dt>Dress code</dt><dd id="summary-dress-code"></dd></div>
+          <div><dt>Sepatu</dt><dd id="summary-shoes"></dd></div>
+          <div id="summary-note-row" hidden><dt>Catatan</dt><dd id="summary-note"></dd></div>
+        </dl>
+      </div>
+      <div class="outfit-actions">
+        <button class="button outline" id="back-to-time" type="button">Kembali</button>
+        <button class="button primary" id="send-reply" type="submit" disabled>Kirim ke Ghany 💌</button>
+      </div>
+      <p id="outfit-status" class="form-status" role="status"></p>
+    </form>
+
     <section id="success" class="sheet response success" aria-labelledby="success-title" hidden>
-      <h3 id="success-title" tabindex="-1">Pilihan jamnya udah dikirim 💛 Sampai ketemu, sayang!</h3>
+      <h2 id="success-title" tabindex="-1">Rencana date-nya udah dikirim 💛 Sampai ketemu, sayang!</h2>
       <p id="sent-time"></p>
       <div class="share-actions">
         <button id="copy-yes" class="button outline" type="button">Salin balasan</button>

@@ -15,6 +15,10 @@ const slots = byId("time-slots");
 const customTime = byId("custom-time");
 const note = byId("note");
 const formStatus = byId("form-status");
+const outfitForm = byId("outfit-form");
+const outfitStatus = byId("outfit-status");
+const outfitSummary = byId("outfit-summary");
+const shoes = byId("twin-shoes").textContent;
 const submit = byId("send-reply");
 const next = byId("open-album");
 const sendLabel = "Kirim ke " + config.sender + " 💌";
@@ -27,7 +31,7 @@ byId("birthday-message").textContent = config.message;
 byId("signature").textContent = config.sender;
 submit.textContent = sendLabel;
 
-for (const [id, value] of [["cover-date", config.birthday], ["birthday-date", config.birthday], ["invite-date", config.date]]) {
+for (const [id, value] of [["countdown-date", config.birthday], ["cover-date", config.birthday], ["birthday-date", config.birthday], ["invite-date", config.date], ["reply-date", config.date]]) {
   const time = byId(id);
   time.dateTime = value;
   time.textContent = formatDate(value);
@@ -113,7 +117,7 @@ openLetter.addEventListener("click", () => {
 
 async function celebrate() {
   const confetti = byId("confetti");
-  const colors = ["#b7506e", "#efb18c", "#c89046", "#7c2848", "#f0c678"];
+  const colors = ["var(--wine)", "var(--butter)", "#eba0b0", "var(--rose)", "#eb9d7c"];
   const staticConfetti = reducedMotion.matches;
   const columns = 8;
   const rows = 6;
@@ -308,25 +312,43 @@ function chosenTime() {
   return slot === "custom" ? customTime.value : slot;
 }
 
-function updateSummary() {
-  const time = chosenTime();
-  const message = note.value.trim();
-  byId("custom-field").hidden = chosenSlot() !== "custom";
-  customTime.required = chosenSlot() === "custom";
-  byId("summary-time").textContent = dateLabel + (validTime(time) ? " · " + formatTime(time) : " · Pilih jam dulu");
-  byId("summary-note").textContent = message;
-  byId("summary-note").hidden = !message;
+function updateTimeFields() {
+  const isCustom = chosenSlot() === "custom";
+  byId("custom-field").hidden = !isCustom;
+  customTime.required = isCustom;
   formStatus.textContent = "";
   slots.removeAttribute("aria-invalid");
   customTime.removeAttribute("aria-invalid");
 }
 
-form.addEventListener("input", updateSummary);
-updateSummary();
+function chosenDressCode() {
+  return outfitForm.elements.namedItem("dress-code").value;
+}
 
-form.addEventListener("submit", async (event) => {
+function updateOutfitSummary() {
+  const time = chosenTime();
+  const dressCode = chosenDressCode();
+  const complete = validTime(time) && Boolean(dressCode);
+  outfitSummary.hidden = !complete;
+  submit.disabled = !complete;
+  outfitStatus.textContent = "";
+  if (!complete) return;
+
+  const message = note.value.trim();
+  byId("summary-date").textContent = dateLabel;
+  byId("summary-time").textContent = formatTime(time);
+  byId("summary-dress-code").textContent = dressCode;
+  byId("summary-shoes").textContent = shoes;
+  byId("summary-note").textContent = message;
+  byId("summary-note-row").hidden = !message;
+}
+
+form.addEventListener("input", updateTimeFields);
+updateTimeFields();
+
+form.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (sending || sent) return;
+  if (form.hidden) return;
 
   const time = chosenTime();
   if (!validTime(time)) {
@@ -337,21 +359,38 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
+  updateOutfitSummary();
+  showPage(form, outfitForm, "outfit-title");
+});
+
+outfitForm.addEventListener("input", updateOutfitSummary);
+byId("back-to-time").addEventListener("click", () => {
+  if (!outfitForm.hidden && !sending) showPage(outfitForm, form, "form-title");
+});
+
+outfitForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (outfitForm.hidden || sending || sent) return;
+
+  const time = chosenTime();
+  const dressCode = chosenDressCode();
+  if (!validTime(time) || !dressCode) return;
+
   const endpoint = config.formspreeEndpoint.trim();
   if (!ownerPreview && !/^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(endpoint)) {
-    formStatus.textContent = "Pengiriman email sedang belum tersedia. Kabari " + config.sender + " kalau jamnya sudah cocok, ya.";
+    outfitStatus.textContent = "Pengiriman email sedang belum tersedia. Kabari " + config.sender + " kalau rencananya sudah cocok, ya.";
     return;
   }
 
   sending = true;
-  const controls = form.querySelectorAll("input, textarea, button");
+  const controls = outfitForm.querySelectorAll("input, button");
   controls.forEach((control) => { control.disabled = true; });
   submit.textContent = "Lagi dikirim…";
-  formStatus.textContent = "Sedang mengirim pilihan jam.";
+  outfitStatus.textContent = "Sedang mengirim rencana date.";
 
   try {
     if (ownerPreview) {
-      byId("success-title").textContent = "Simulasi berhasil 💛 Pilihan jamnya sudah dipreview.";
+      byId("success-title").textContent = "Simulasi berhasil 💛 Rencana date sudah lengkap.";
     } else {
       const message = note.value.trim();
       const payload = new FormData();
@@ -359,6 +398,8 @@ form.addEventListener("submit", async (event) => {
       payload.set("Jawaban", "Mau");
       payload.set("Tanggal", dateLabel);
       payload.set("Jam", formatTime(time));
+      payload.set("Dress code", dressCode);
+      payload.set("Sepatu", shoes);
       if (message) payload.set("Catatan", message);
 
       const response = await fetch(endpoint, {
@@ -372,12 +413,13 @@ form.addEventListener("submit", async (event) => {
     }
 
     sent = true;
-    formStatus.textContent = "";
+    outfitStatus.textContent = "";
     byId("sent-time").textContent = dateLabel + " · " + formatTime(time);
-    setShareActions("Aku mau ngedate sama kamu 💛 " + dateLabel + ", jam " + formatTime(time) + ".");
-    showPage(form, byId("success"), "success-title");
+    setShareActions("Aku mau ngedate sama kamu 💛 " + dateLabel + ", jam " + formatTime(time) + ".\n"
+      + "Dress code: " + dressCode + "\nSepatu: " + shoes);
+    showPage(outfitForm, byId("success"), "success-title");
   } catch (error) {
-    formStatus.textContent = error.name === "TimeoutError"
+    outfitStatus.textContent = error.name === "TimeoutError"
       ? "Belum dapat konfirmasi. Kalau perlu, kamu bisa coba kirim lagi."
       : "Balasannya belum terkirim. Coba lagi, ya.";
     submit.textContent = "Coba lagi";
